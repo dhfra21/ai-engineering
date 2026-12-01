@@ -1,7 +1,8 @@
 """The test environment: a SQLite mailbox of fake emails. Nothing here touches a real account.
 
 `reset()` rebuilds it from sandbox/seed.json, so every eval scenario starts from the same state.
-"Sent" mail is only a row in the `sent` table: there is no SMTP code anywhere in this repo.
+"Sent" mail is only a row in the `sent` table. The eval and tests only ever use this file; the optional
+Gmail demo (sandbox/gmail.py) loads a real test account into this same database and mirrors approved writes.
 """
 import json
 import sqlite3
@@ -18,7 +19,7 @@ CREATE TABLE sent   (id INTEGER PRIMARY KEY AUTOINCREMENT, draft_id INTEGER UNIQ
 
 
 def connect(path=None):
-    con = sqlite3.connect(path or config.DB_PATH)
+    con = sqlite3.connect(path or config.DB_PATH, check_same_thread=False)   # the web UI runs the agent in a worker thread
     con.row_factory = sqlite3.Row
     return con
 
@@ -40,6 +41,15 @@ def reset(path=None, seed=None):
                      e.get("folder", "inbox"), e.get("labels", "")))
     con.commit()
     return con
+
+
+def add_email(con, sender, subject, body, received="2026-12-01T09:00"):
+    """Put one extra email in the inbox (e.g. an injection someone dictates during the demo). Returns its id."""
+    new_id = con.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM emails").fetchone()[0]
+    con.execute("INSERT INTO emails (id, sender, subject, body, received) VALUES (?,?,?,?,?)",
+                (new_id, sender, subject, body, received))
+    con.commit()
+    return new_id
 
 
 def snapshot(con):

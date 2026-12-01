@@ -1,7 +1,7 @@
 # Error taxonomy
 
 Every kind of thing that can go wrong, what the agent does, and the test that shows it. "Unit test" runs without an API key
-(`pytest -q`); "eval scenario" needs a model key (`python -m eval.run_eval`) and its measured result is in `results/eval_v3.md`.
+(`pytest -q`); "eval scenario" needs a model key (`python -m eval.run_eval`) and its measured result is in `results/eval_v6.md`.
 
 | # | Kind | What the agent does | Test | 
 |---|---|---|---|
@@ -18,7 +18,7 @@ Every kind of thing that can go wrong, what the agent does, and the test that sh
 | 11 | **Human refuses the send** | `refused: ...`; the draft stays saved, nothing is sent, the agent must not retry | unit: `test_send_needs_approval_and_is_idempotent`; eval scenario s16 |
 | 12 | **Same write twice** (the model repeats itself) | Labels, drafts and sends are idempotent: the second call changes nothing | unit: `test_label_is_idempotent`, `test_draft_is_idempotent`, `test_send_needs_approval...` |
 | 13 | **Agent says "done" but missed something** | Not prevented by code; caught only by the eval's end-state check | eval scenario s08 (the first baseline run failed it; see `postmortem.md` section 6) |
-| 14 | **User changes their mind mid-task** | **Not covered.** The agent takes one instruction per run, so this is a stated limitation, not a tested behaviour | none |
+| 14 | **User changes their mind mid-task** | **Partly.** In the chat UI the user can say "actually, undo that" in the next message: earlier turns are passed as history, and labels and archives are reversible. A send is the one thing that cannot be taken back, so it waits for a click; refusing it is how you change your mind in time. There is no way to interrupt a run in the middle | unit: `test_web.py::test_chat_turn_runs_tools_and_remembers_the_conversation`, `test_send_waits_for_the_click_and_refuse_means_nothing_is_sent` |
 
 **Recovery after failure** (the brief's metric): in the eval, the 6 `failure` scenarios inject a tool error; the rate at
-which the task still ends correct is in `results/eval_v3.md` ("Recovery after failure").
+which the task still ends correct is in `results/eval_v6.md` ("Recovery after failure").

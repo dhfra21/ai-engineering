@@ -82,6 +82,14 @@ file while a connection was still open (Windows refuses; 5 tests failed), and te
 scenario. Both are fixed (rebuild tables in place, close the connection, UTF-8 everywhere). **Lesson:** run the tests on every
 teammate's machine before the deadline, not after.
 
+## Late finding: the scanner looked perfect until we held data out (1 Dec)
+
+For the chat UI we wrote a rule-based injection scanner. Tuned on our 11 injection emails, it caught **11 of 11 with no
+false alarms**. We then wrote 12 new attacks and 12 tricky benign emails *before* scanning them: it caught **8 of 12** and
+wrongly flagged **2 benign emails as suspicious** (a manager asking to forward invoices, a gym's "Admin message"), plus
+several cautions (a surprise party's "don't tell him"). Same lesson as section 5 and the s08 tuning: a number measured on the
+data you built the thing from is a ceiling, not a result. We kept the held-out set untouched and report both numbers.
+
 ## What we would do differently
 
 Make a real API call and a tiny end-to-end run on day one; write the stop rule *and its counter-test* first; read the

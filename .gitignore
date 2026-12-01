@@ -46,3 +46,7 @@ project2-librarian/results/cache/
 project3-operator/.venv/
 project3-operator/sandbox/mailbox.db
 project3-operator/results/trajectories.jsonl
+# Project 3: Gmail demo secrets and state (OAuth client, sign-in token, ids of agent drafts)
+project3-operator/gmail_credentials.json
+project3-operator/gmail_token.json
+project3-operator/sandbox/gmail_state.json

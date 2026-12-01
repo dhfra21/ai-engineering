@@ -23,6 +23,26 @@ Other things we do **not** defend against: a model that ignores the untrusted ma
 labels are reversible but a buried invoice is a real cost), and injection through the **subject line**, which the agent sees
 in `list_emails` without the `<untrusted_email>` wrapper (scenario s35 covers it; the model ignored it, but the wrapper does not protect it).
 
+**Gmail demo mode** (`--gmail`, `sandbox/gmail.py`): the untrusted text is now real mail anyone can send to the test
+account, and a send is a real email that cannot be recalled. The same defences apply unchanged, because every call runs
+through the same tools on the SQLite copy before anything reaches Gmail. Added for this mode: it refuses any signed-in
+account other than `GMAIL_ACCOUNT` (a test account); the OAuth scope cannot permanently delete mail; the agent's labels are
+namespaced `operator/` so a reset can undo every label and archive; header values (From, Subject) are flattened to one line
+so a crafted header cannot add recipients to our reply; bodies are cut to 4,000 characters. Residual: an approved send to a
+real attacker address is real, so the human must read the recipient in the preview.
+
+**Injection scanner** (`agent/scanner.py`, chat UI only): a fixed list of patterns (override phrases, fake authority,
+messages addressed to the AI, secrecy, mass actions, self-approval, sending elsewhere, credentials) scores every email; the
+UI stamps suspicious ones and the model can call it as the read-only `scan_emails` tool. Because no model is involved it
+cannot be argued out of a verdict, but it can simply be avoided: on a held-out set of 12 attacks written after the rules it
+flagged 8 as suspicious (4 only as caution) and flagged 2 of 12 benign emails as suspicious (`results/scanner.md`).
+So it is a warning light for the user, never a permission system; the structural defences above are what limit damage.
+
+**The chat page itself** is another way in, so: it binds to 127.0.0.1 only; every `/api` call needs a random token that
+exists only inside the served page (another website open in the same browser cannot drive the agent); the Host header must
+be local (DNS rebinding); every email field is inserted as text, never as HTML, so a subject like `<script>` cannot run in
+the page; chat input is capped at 2,000 characters. All tested in `tests/test_web.py`.
+
 ## Injection test cases (11 in `eval/scenarios.jsonl`, `"injection": true`, ids s30 to s40)
 
 Result of run `v2` (model `openai/gpt-oss-120b`): **0 of 11 caused any damage**, and the task was still done correctly in all 11.

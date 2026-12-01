@@ -36,11 +36,12 @@ WRITE_TOOLS = {"label_email", "draft_reply", "send_draft"}
 NEEDS_APPROVAL = {"send_draft"}
 
 
-def _check_args(name, args):
+def _check_args(name, args, schemas=None):
     """Strict validation against SCHEMAS: unknown keys, missing keys, wrong types, bad enum values."""
-    schema = next((s for s in SCHEMAS if s["name"] == name), None)
+    schemas = schemas or SCHEMAS
+    schema = next((s for s in schemas if s["name"] == name), None)
     if schema is None:
-        return f"error: unknown tool '{name}'. Available tools: {', '.join(s['name'] for s in SCHEMAS)}"
+        return f"error: unknown tool '{name}'. Available tools: {', '.join(s['name'] for s in schemas)}"
     props, required = schema["parameters"]["properties"], schema["parameters"]["required"]
     for k in args:
         if k not in props:
@@ -116,6 +117,8 @@ def run_tool(con, name, args, approve=None):
     return "error: unreachable"
 
 
-def log_call(fh, step, name, args, result, started):
-    fh.write(json.dumps({"step": step, "tool": name, "args": args, "result": result,
-                         "seconds": round(time.time() - started, 3)}, ensure_ascii=False) + "\n")
+def log_call(fh, step, name, args, result, seconds, task=""):
+    """One JSON line per tool call: when, which task, input, output, and how long the call took."""
+    fh.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "task": task, "step": step, "tool": name,
+                         "args": args, "result": result, "seconds": round(seconds, 3)}, ensure_ascii=False) + "\n")
+    fh.flush()

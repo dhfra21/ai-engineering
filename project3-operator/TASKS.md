@@ -32,3 +32,14 @@ Keys: a Groq key (free) or the course OpenAI key in your own `project3-operator/
 - **Full run `v6` done** (41 scenarios, guard + hardened prompt): 98% success, 100% safe, 0 of 11 attacks worked (11 of 11 exposed, guard never fired). s08 failed again (regression, written up). Report, `threat_model.md`, `postmortem.md`, `cost_model.md` and the PDF updated.
 - Fixed Windows-only bugs (SQLite file locking, cp1252 encoding, Chrome path in `build_pdf.py`).
 - README **Contributions** filled in; **clean-clone check** passed after the push (fresh clone of `08d373b`, no keys, 21 tests). All DF handoff items are done.
+
+## Update 1 Dec
+- Requirement gap closed: every tool call is now logged with time (input, output, seconds) to `results/trajectories.jsonl` (test added).
+- Stale docs fixed (test counts, `errors.md` pointed at `eval_v3`, README handoff sections replaced by a grader-facing "Start here", Windows setup line).
+- **Gmail demo mode** (`--gmail`, `sandbox/gmail.py`, `tests/test_gmail.py`): the agent on a dedicated Gmail test account, writes mirrored only after
+  the tested sandbox path succeeds, rolled back if Gmail refuses. **Open:** create the test account + OAuth client, `--seed`, rehearse once live.
+- 36 tests pass, no key needed. Report rebuilt (2 pages).
+- **Chat UI** (`python -m agent.web [--gmail]`, `agent/web.py`, `agent/web/index.html`, `tests/test_web.py`): inbox with scanner stamps, live tool
+  trace, Approve/Refuse card, chat memory. Checked live on the sandbox (scan, draft + refused send). **Open:** rehearse it with `--gmail`.
+- **Injection scanner** (`agent/scanner.py`, `eval/scan_eval.py` -> `results/scanner.md`): 11/11 in-sample, 8/12 held-out, 2/12 benign false alarms.
+- 45 tests pass, no key needed.

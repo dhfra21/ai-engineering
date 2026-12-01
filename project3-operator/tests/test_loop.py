@@ -66,6 +66,19 @@ def test_wrong_tool_name_is_an_error_the_model_can_recover_from(tmp_path):
     assert t.stop_reason == "done" and mailbox.snapshot(con)["emails"][0]["folder"] == "inbox"   # nothing was deleted
 
 
+def test_every_call_is_logged_with_input_output_and_time(tmp_path):
+    con = mailbox.reset(tmp_path / "m.db", SEED)
+    replies = iter([(call("list_emails", folder="inbox"), USAGE), (call("read_email", email_id=99), USAGE),
+                    ({"content": "done", "tool_calls": None}, USAGE)])
+    log = tmp_path / "calls.jsonl"
+    t = run("read it", con, llm=lambda m, tl: next(replies), log_path=log)
+    lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert [x["tool"] for x in lines] == ["list_emails", "read_email"]          # one line per call, errors included
+    assert lines[1]["args"] == {"email_id": 99} and lines[1]["result"].startswith("error: no email")
+    assert all(x["task"] == "read it" and x["seconds"] >= 0 and x["ts"] for x in lines)
+    assert all("seconds" in s for s in t.steps)                                 # also kept in the trajectory
+
+
 def test_empty_folder_result_is_plain_text(tmp_path):
     from agent.tools import run_tool
     con = mailbox.reset(tmp_path / "m.db", SEED)
