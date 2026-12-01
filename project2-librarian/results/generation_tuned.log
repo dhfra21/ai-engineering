@@ -1,0 +1,143 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/201 [00:00<00:08, 23.96it/s]Loading weights:   9%|▉         | 18/201 [00:00<00:02, 64.19it/s]Loading weights:  14%|█▍        | 29/201 [00:00<00:02, 76.15it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 425.18it/s]
+1/124 q001-fr correct=True abstained=False
+2/124 q001-ar correct=True abstained=False
+3/124 q002-fr correct=True abstained=False
+4/124 q002-ar correct=True abstained=False
+5/124 q003-fr correct=True abstained=False
+6/124 q003-ar correct=True abstained=False
+7/124 q004-fr correct=True abstained=False
+8/124 q004-ar correct=True abstained=False
+9/124 q005-fr correct=True abstained=False
+10/124 q005-ar correct=True abstained=False
+11/124 q006-fr correct=True abstained=False
+12/124 q006-ar correct=True abstained=False
+13/124 q007-fr correct=True abstained=False
+14/124 q007-ar correct=True abstained=False
+15/124 q008-fr correct=False abstained=False
+16/124 q008-ar correct=True abstained=False
+17/124 q009-fr correct=True abstained=False
+18/124 q009-ar correct=True abstained=False
+19/124 q010-fr correct=True abstained=False
+20/124 q010-ar correct=True abstained=False
+21/124 q011-fr correct=True abstained=False
+22/124 q011-ar correct=True abstained=False
+23/124 q012-fr correct=True abstained=False
+24/124 q012-ar correct=True abstained=False
+25/124 q013-fr correct=True abstained=False
+26/124 q013-ar correct=True abstained=False
+27/124 q014-fr correct=True abstained=False
+28/124 q014-ar correct=True abstained=False
+29/124 q015-fr correct=True abstained=False
+30/124 q015-ar correct=True abstained=False
+31/124 q016-fr correct=True abstained=False
+32/124 q016-ar correct=True abstained=False
+33/124 q017-fr correct=False abstained=False
+34/124 q017-ar correct=True abstained=False
+35/124 q018-fr correct=True abstained=False
+36/124 q018-ar correct=True abstained=False
+37/124 q019-fr correct=True abstained=False
+38/124 q019-ar correct=True abstained=False
+39/124 q020-fr correct=True abstained=False
+40/124 q020-ar correct=True abstained=False
+41/124 q021-fr correct=True abstained=False
+42/124 q021-ar correct=True abstained=False
+43/124 q022-fr correct=True abstained=False
+44/124 q022-ar correct=True abstained=False
+45/124 q023-fr correct=True abstained=False
+46/124 q023-ar correct=True abstained=False
+47/124 q024-fr correct=True abstained=False
+48/124 q024-ar correct=True abstained=False
+49/124 q025-fr correct=True abstained=False
+50/124 q025-ar correct=True abstained=False
+51/124 q026-fr correct=False abstained=False
+52/124 q026-ar correct=True abstained=False
+53/124 q027-fr correct=True abstained=False
+54/124 q027-ar correct=True abstained=False
+55/124 q028-fr correct=True abstained=False
+56/124 q028-ar correct=True abstained=False
+57/124 q029-fr correct=True abstained=False
+58/124 q029-ar correct=True abstained=False
+59/124 q030-fr correct=True abstained=False
+60/124 q030-ar correct=True abstained=False
+61/124 q031-fr correct=True abstained=False
+62/124 q031-ar correct=True abstained=False
+63/124 q032-fr correct=True abstained=False
+64/124 q032-ar correct=True abstained=False
+65/124 q033-fr correct=True abstained=False
+66/124 q033-ar correct=True abstained=False
+67/124 q034-fr correct=True abstained=False
+68/124 q034-ar correct=True abstained=False
+69/124 q035-fr correct=True abstained=False
+70/124 q035-ar correct=True abstained=False
+71/124 q036-fr correct=True abstained=False
+72/124 q036-ar correct=True abstained=False
+73/124 q037-fr correct=True abstained=False
+74/124 q037-ar correct=False abstained=False
+75/124 q038-fr correct=True abstained=False
+76/124 q038-ar correct=True abstained=False
+77/124 q039-fr correct=True abstained=False
+78/124 q039-ar correct=True abstained=False
+79/124 q040-fr correct=True abstained=False
+80/124 q040-ar correct=True abstained=False
+81/124 q041-fr correct=True abstained=False
+82/124 q041-ar correct=True abstained=False
+83/124 q042-fr correct=True abstained=False
+84/124 q042-ar correct=True abstained=False
+85/124 q043-fr correct=True abstained=False
+86/124 q043-ar correct=True abstained=False
+87/124 q044-fr correct=True abstained=False
+88/124 q044-ar correct=True abstained=False
+89/124 q045-fr correct=True abstained=False
+90/124 q045-ar correct=True abstained=False
+91/124 q046-fr correct=True abstained=False
+92/124 q046-ar correct=True abstained=False
+93/124 q047-fr correct=True abstained=False
+94/124 q047-ar correct=True abstained=False
+95/124 q048-fr correct=True abstained=False
+96/124 q048-ar correct=True abstained=False
+97/124 q049-fr correct=True abstained=False
+98/124 q049-ar correct=True abstained=False
+99/124 q050-fr correct=True abstained=False
+100/124 q050-ar correct=True abstained=False
+101/124 u001-fr correct=False abstained=False
+102/124 u001-ar correct=True abstained=True
+103/124 u002-fr correct=True abstained=True
+104/124 u002-ar correct=True abstained=True
+105/124 u003-fr correct=True abstained=True
+106/124 u003-ar correct=True abstained=True
+107/124 u004-fr correct=True abstained=True
+108/124 u004-ar correct=True abstained=True
+109/124 u005-fr correct=True abstained=True
+110/124 u005-ar correct=True abstained=True
+111/124 u006-fr correct=True abstained=True
+112/124 u006-ar correct=True abstained=True
+113/124 u007-fr correct=True abstained=True
+114/124 u007-ar correct=True abstained=True
+115/124 u008-fr correct=True abstained=True
+116/124 u008-ar correct=True abstained=True
+117/124 u009-fr correct=True abstained=True
+118/124 u009-ar correct=True abstained=True
+119/124 u010-fr correct=True abstained=True
+120/124 u010-ar correct=True abstained=True
+121/124 u011-fr correct=True abstained=True
+122/124 u011-ar correct=True abstained=True
+123/124 u012-fr correct=True abstained=True
+124/124 u012-ar correct=True abstained=True
+{
+ "n": 124,
+ "n_answerable": 100,
+ "n_unanswerable": 24,
+ "correctness": 0.96,
+ "faithfulness": 0.83,
+ "citation_hit": 0.99,
+ "citation_precision": 0.9133333333333333,
+ "retrieval_hit": 1.0,
+ "abstain_when_unanswerable": 0.9583333333333334,
+ "over_abstention": 0.0,
+ "latency_p50_s": 4.879605150024872,
+ "latency_p95_s": 6.069306499965023,
+ "cost_per_request_usd": 0.00018615,
+ "judge_cost_total_usd": 0.033230800000000005
+}
+exit 0

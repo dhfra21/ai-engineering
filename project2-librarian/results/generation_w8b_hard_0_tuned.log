@@ -1,0 +1,42 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  44%|████▍     | 88/201 [00:00<00:00, 801.97it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1196.24it/s]
+1/50 h001-fr correct=True abstained=False
+2/50 h001-ar correct=True abstained=False
+3/50 h002-fr correct=True abstained=False
+4/50 h002-ar correct=False abstained=False
+5/50 h003-fr correct=True abstained=False
+6/50 h003-ar correct=True abstained=False
+7/50 h004-fr correct=True abstained=False
+8/50 h004-ar correct=True abstained=False
+9/50 h005-fr correct=True abstained=False
+10/50 h005-ar correct=True abstained=False
+11/50 h006-fr correct=True abstained=False
+12/50 h006-ar correct=True abstained=False
+13/50 h007-fr correct=True abstained=False
+14/50 h007-ar correct=False abstained=False
+15/50 h008-fr correct=False abstained=True
+16/50 h008-ar correct=False abstained=False
+17/50 h009-fr correct=True abstained=False
+18/50 h009-ar correct=True abstained=False
+19/50 h010-fr correct=True abstained=False
+20/50 h010-ar correct=False abstained=False
+21/50 h011-fr correct=True abstained=False
+22/50 h011-ar correct=False abstained=True
+23/50 h012-fr correct=False abstained=False
+24/50 h012-ar correct=False abstained=False
+25/50 h013-fr correct=True abstained=False
+26/50 h013-ar correct=True abstained=False
+27/50 h014-fr correct=False abstained=False
+28/50 h014-ar correct=False abstained=False
+29/50 h015-fr correct=True abstained=False
+30/50 h015-ar correct=True abstained=False
+31/50 h016-fr correct=True abstained=False
+32/50 h016-ar correct=False abstained=False
+33/50 h017-fr correct=True abstained=False
+34/50 h017-ar correct=True abstained=False
+35/50 h018-fr correct=False abstained=True
+36/50 h018-ar correct=False abstained=True
+37/50 h019-fr correct=True abstained=False
+38/50 h019-ar correct=True abstained=False
+39/50 h020-fr correct=True abstained=False
+40/50 h020-ar correct=True abstained=False

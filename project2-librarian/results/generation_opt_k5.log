@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  25%|██▌       | 51/201 [00:00<00:00, 493.66it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1393.79it/s]
+1/124 q001-fr correct=True abstained=False
+2/124 q001-ar correct=True abstained=False
+3/124 q002-fr correct=True abstained=False
+4/124 q002-ar correct=True abstained=False
+5/124 q003-fr correct=True abstained=False
+6/124 q003-ar correct=True abstained=False
+7/124 q004-fr correct=True abstained=False
+8/124 q004-ar correct=True abstained=False
+9/124 q005-fr correct=True abstained=False
+10/124 q005-ar correct=True abstained=False
+11/124 q006-fr correct=True abstained=False
+12/124 q006-ar correct=True abstained=False
+13/124 q007-fr correct=True abstained=False
+14/124 q007-ar correct=True abstained=False
+15/124 q008-fr correct=True abstained=False
+16/124 q008-ar correct=True abstained=False
+17/124 q009-fr correct=True abstained=False
+18/124 q009-ar correct=True abstained=False
+19/124 q010-fr correct=True abstained=False
+20/124 q010-ar correct=True abstained=False
+21/124 q011-fr correct=True abstained=False
