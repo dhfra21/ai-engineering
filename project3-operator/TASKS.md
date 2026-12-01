@@ -43,3 +43,7 @@ Keys: a Groq key (free) or the course OpenAI key in your own `project3-operator/
   trace, Approve/Refuse card, chat memory. Checked live on the sandbox (scan, draft + refused send). **Open:** rehearse it with `--gmail`.
 - **Injection scanner** (`agent/scanner.py`, `eval/scan_eval.py` -> `results/scanner.md`): 11/11 in-sample, 8/12 held-out, 2/12 benign false alarms.
 - 45 tests pass, no key needed.
+- **UI: delete + draft editing.** `delete_email` (trash only, a click per delete, scope-guarded, Gmail untrash on reset); drafts are editable
+  boxes (Save draft / Send), the agent's send card is editable and the edited text is what is sent. Fixed: scope-guard refusals never
+  showed in the UI trace; a refused POST could reset the connection on Windows; a server crash (segfault) by serialising db/Gmail work.
+- 55 tests pass, no key needed.

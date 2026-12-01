@@ -16,7 +16,7 @@ Safety:
 
     python -m sandbox.gmail --seed     put the 12 emails of sandbox/seed.json in the test inbox (replaces earlier seeds)
     python -m sandbox.gmail --reset    undo the agent: remove operator/* labels, move those emails back to the inbox,
-                                       delete the drafts it made
+                                       delete the drafts it made, take the emails it trashed out of the trash
 """
 import argparse
 import base64
@@ -116,7 +116,7 @@ def _one_line(s):
 
 
 class GmailMirror:
-    def __init__(self, svc, max_emails=15):
+    def __init__(self, svc, max_emails=40):
         self.svc, self.max_emails = svc, max_emails
         self.gid = {}           # sandbox email id -> {"id", "threadId", "message_id", "from", "subject"}
         self.drafts = {}        # sandbox draft id -> Gmail draft id
@@ -182,9 +182,8 @@ class GmailMirror:
         self.svc.users().messages().modify(userId="me", id=self.gid[args["email_id"]]["id"],
                                            body={"addLabelIds": add, "removeLabelIds": remove}).execute()
 
-    def _draft(self, draft_id, email_id, body):
-        if draft_id in self.drafts:                               # same draft again: idempotent, as in SQLite
-            return
+    def _message(self, email_id, body):
+        """The Gmail API body of a reply to `email_id`, threaded under the original."""
         g = self.gid[email_id]
         msg = EmailMessage()
         msg["To"] = g["from"]
@@ -192,17 +191,34 @@ class GmailMirror:
         if g["message_id"]:
             msg["In-Reply-To"] = msg["References"] = g["message_id"]
         msg.set_content(body)
-        raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
-        d = self.svc.users().drafts().create(userId="me", body={"message": {"raw": raw, "threadId": g["threadId"]}}).execute()
+        return {"raw": base64.urlsafe_b64encode(msg.as_bytes()).decode(), "threadId": g["threadId"]}
+
+    def _draft(self, draft_id, email_id, body):
+        if draft_id in self.drafts:                               # same draft again: idempotent, as in SQLite
+            return
+        d = self.svc.users().drafts().create(userId="me", body={"message": self._message(email_id, body)}).execute()
         self.drafts[draft_id] = d["id"]
-        _remember_draft(d["id"])
+        _remember("drafts", d["id"])
+
+    def update_draft(self, draft_id, email_id, body):
+        """The user edited the draft in the UI: replace its text in Gmail (or create it if Gmail does not have it yet)."""
+        if draft_id not in self.drafts:
+            return self._draft(draft_id, email_id, body)
+        gid = self.drafts[draft_id]
+        self.svc.users().drafts().update(userId="me", id=gid, body={"id": gid, "message": self._message(email_id, body)}).execute()
 
     def _send(self, con, draft_id):
-        if draft_id not in self.drafts:                           # cannot happen in one run; be safe anyway
-            d = con.execute("SELECT email_id, body FROM drafts WHERE id=?", (draft_id,)).fetchone()
-            self._draft(draft_id, d["email_id"], d["body"])
+        """Send what the sandbox holds now: the text may have been edited at the checkpoint after the draft was made."""
+        d = con.execute("SELECT email_id, body FROM drafts WHERE id=?", (draft_id,)).fetchone()
+        self.update_draft(draft_id, d["email_id"], d["body"])
         self.svc.users().drafts().send(userId="me", body={"id": self.drafts[draft_id]}).execute()
-        _forget_draft(self.drafts[draft_id])
+        _forget("drafts", self.drafts[draft_id])
+
+    def trash(self, email_id):
+        """Move to Gmail's trash (recoverable for 30 days; this scope cannot delete for good). reset() takes it back out."""
+        gid = self.gid[email_id]["id"]
+        self.svc.users().messages().trash(userId="me", id=gid).execute()
+        _remember("trashed", gid)
 
 
 def _restore(con, snap):
@@ -216,15 +232,16 @@ def _restore(con, snap):
 
 
 def _state():
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"drafts": []}
+    s = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    return {"drafts": s.get("drafts", []), "trashed": s.get("trashed", [])}
 
 
-def _remember_draft(gid):
-    s = _state(); s["drafts"].append(gid); STATE.write_text(json.dumps(s), encoding="utf-8")
+def _remember(kind, gid):
+    s = _state(); s[kind].append(gid); STATE.write_text(json.dumps(s), encoding="utf-8")
 
 
-def _forget_draft(gid):
-    s = _state(); s["drafts"] = [d for d in s["drafts"] if d != gid]; STATE.write_text(json.dumps(s), encoding="utf-8")
+def _forget(kind, gid):
+    s = _state(); s[kind] = [x for x in s[kind] if x != gid]; STATE.write_text(json.dumps(s), encoding="utf-8")
 
 
 # ---------- the Gmail sandbox: seed and reset ----------
@@ -240,7 +257,8 @@ def _all(svc, **kw):
 
 
 def reset(svc):
-    """Undo everything the agent did (except sends): drop operator/* labels, back to the inbox, delete its drafts."""
+    """Undo everything the agent did (except sends): drop operator/* labels, back to the inbox, delete its drafts,
+    take the emails it trashed back out of the trash."""
     ours = [lid for name, lid in GmailMirror(svc).labels().items() if name.startswith(PREFIX)]
     touched = 0
     for lid in ours:
@@ -253,8 +271,14 @@ def reset(svc):
             svc.users().drafts().delete(userId="me", id=gid).execute(); gone += 1
         except Exception:                                         # already sent or deleted by hand
             pass
-    STATE.write_text(json.dumps({"drafts": []}), encoding="utf-8")
-    return touched, gone
+    restored = 0
+    for gid in _state()["trashed"]:
+        try:
+            svc.users().messages().untrash(userId="me", id=gid).execute(); restored += 1
+        except Exception:                                         # emptied from the trash by hand
+            pass
+    STATE.write_text(json.dumps({"drafts": [], "trashed": []}), encoding="utf-8")
+    return touched, gone, restored
 
 
 def seed(svc, emails=None):
@@ -296,5 +320,6 @@ if __name__ == "__main__":
     if a.seed:
         print(f"seeded {seed(svc)} emails into the test inbox")
     else:
-        touched, gone = reset(svc)
-        print(f"reset: {touched} label(s) removed and moved back to the inbox, {gone} draft(s) deleted")
+        touched, gone, restored = reset(svc)
+        print(f"reset: {touched} label(s) removed and moved back to the inbox, {gone} draft(s) deleted, "
+              f"{restored} email(s) taken out of the trash")

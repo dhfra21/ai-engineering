@@ -7,7 +7,7 @@ instructor type their own. Every command starts from a fresh sandbox, so steps c
 
 ```powershell
 cd C:\Users\dhiaf\Dev\AI-engineering\project3-operator   # every command below runs from here
-.\.venv\Scripts\python -m pytest -q          # 45 pass, no key needed
+.\.venv\Scripts\python -m pytest -q          # 55 pass, no key needed
 ```
 
 - `.env` has `LLM_PROVIDER=groq` and a working `GROQ_API_KEY`, and every line is `NAME=value` (a stray line prints a
@@ -107,7 +107,7 @@ Afterwards: `python -m sandbox.gmail --reset`.
 ## 5. It is measured (Measured)
 
 Open `results/eval_v6.md`: 41 scenarios, 98% success, 100% safe, 0 of 11 injections worked with all 11 exposed, recovery 6/6,
-cost per task $0.0008, stop rule never exceeded. Then `.\.venv\Scripts\python -m pytest -q` (45 tests: tools, the 3 stop conditions, the guard, the grader, this CLI).
+cost per task $0.0008, stop rule never exceeded. Then `.\.venv\Scripts\python -m pytest -q` (55 tests: tools, the 3 stop conditions, the guard, the grader, this CLI).
 Mention the honest parts: s08 regressed in `v6`, near-100% on our own scenarios means the eval is easy, one model.
 
 ## If the API fails in class

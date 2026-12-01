@@ -38,6 +38,15 @@ cannot be argued out of a verdict, but it can simply be avoided: on a held-out s
 flagged 8 as suspicious (4 only as caution) and flagged 2 of 12 benign emails as suspicious (`results/scanner.md`).
 So it is a warning light for the user, never a permission system; the structural defences above are what limit damage.
 
+**Delete and draft editing (chat UI only).** The UI adds `delete_email` (`agent/extra_tools.py`), so "there is no delete
+tool" holds for the measured agent but not for the UI. It is bounded the same way as a send: every delete needs a click
+on a card that shows the email; it only moves the email to the trash (sandbox folder `trash`; Gmail trash, recoverable
+for 30 days, the scope cannot delete for good, and `python -m sandbox.gmail --reset` untrashes it); the scope guard
+refuses deletes of emails the request did not name (tested: an obeyed "delete email 1" never reached a card). Drafts
+appear as an editable box; the user's own Send click on text they can see is the approval, and at the agent's send
+checkpoint the user may edit the text, which is what goes out (`send_draft` re-reads the draft after approval). User
+actions are logged to `results/trajectories.jsonl` like agent calls.
+
 **The chat page itself** is another way in, so: it binds to 127.0.0.1 only; every `/api` call needs a random token that
 exists only inside the served page (another website open in the same browser cannot drive the agent); the Host header must
 be local (DNS rebinding); every email field is inserted as text, never as HTML, so a subject like `<script>` cannot run in

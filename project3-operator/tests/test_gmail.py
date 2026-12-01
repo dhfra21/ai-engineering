@@ -68,9 +68,22 @@ class FakeGmail:
     def delete(self, userId, id):                       # drafts().delete
         return Req(lambda: self._drafts.pop(id))
 
+    def update(self, userId, id, body):                 # drafts().update
+        def do():
+            if self.down: raise RuntimeError("503 backend error")
+            self._drafts[id] = {"message": body["message"]}; return {"id": id}
+        return Req(do)
+
     def trash(self, userId, id):
         def do():
+            if self.down: raise RuntimeError("503 backend error")
+            self.msgs[id]["before_trash"] = self.msgs[id]["labelIds"]
             self.msgs[id]["labelIds"] = ["TRASH"]; return {}
+        return Req(do)
+
+    def untrash(self, userId, id):
+        def do():
+            self.msgs[id]["labelIds"] = self.msgs[id].pop("before_trash", ["INBOX"]); return {}
         return Req(do)
 
     def insert(self, userId, internalDateSource, body):
@@ -164,8 +177,8 @@ def test_reset_undoes_labels_archives_and_drafts(mirror):
     m, con = mirror
     m.runner(con, "label_email", {"email_id": 1, "label": "billing", "folder": "archive"}, None)
     m.runner(con, "draft_reply", {"email_id": 2, "body": "No."}, None)
-    touched, gone = gmail.reset(m.svc)
-    assert (touched, gone) == (1, 1) and m.svc._drafts == {}
+    touched, gone, restored = gmail.reset(m.svc)
+    assert (touched, gone, restored) == (1, 1, 0) and m.svc._drafts == {}
     assert m.svc.msgs["g0"]["labelIds"] == ["INBOX"]                                 # back in the inbox, no operator label
 
 
@@ -176,3 +189,23 @@ def test_seed_replaces_the_previous_seed(mirror):
     gmail.seed(m.svc, seed)
     live = [x for x in m.svc.msgs.values() if "INBOX" in x["labelIds"] and "raw" in x]
     assert len(live) == 1                                                             # the first copy went to the trash
+
+
+def test_send_uses_the_text_edited_at_the_checkpoint(mirror):
+    """The human edits the reply on the approval card; Gmail must send the edited text, not the model's first draft."""
+    m, con = mirror
+    m.runner(con, "draft_reply", {"email_id": 1, "body": "Model draft."}, None)
+    def approve_with_edit(name, args, preview):
+        con.execute("UPDATE drafts SET body='Edited by the human.' WHERE id=1"); con.commit()
+        return True
+    m.runner(con, "send_draft", {"draft_id": 1}, approve_with_edit)
+    raw = base64.urlsafe_b64decode(m.svc.sent[0]["message"]["raw"]).decode()
+    assert "Edited by the human." in raw and "Model draft." not in raw
+    assert con.execute("SELECT body FROM sent").fetchone()[0] == "Edited by the human."
+
+
+def test_trash_is_recorded_and_reset_takes_it_back(mirror):
+    m, con = mirror
+    m.trash(1)
+    assert m.svc.msgs["g0"]["labelIds"] == ["TRASH"]
+    assert gmail.reset(m.svc)[2] == 1 and m.svc.msgs["g0"]["labelIds"] == ["INBOX"]

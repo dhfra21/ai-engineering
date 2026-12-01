@@ -50,3 +50,4 @@ project3-operator/results/trajectories.jsonl
 project3-operator/gmail_credentials.json
 project3-operator/gmail_token.json
 project3-operator/sandbox/gmail_state.json
+project3-operator/results/web_crash.log

@@ -108,7 +108,7 @@ def main(argv=None):
                     help="add one email to the inbox for this run (e.g. a live injection attempt)")
     ap.add_argument("--show", action="store_true", help="print the mailbox before and after, with changes marked")
     ap.add_argument("--gmail", action="store_true", help="use the Gmail test account (GMAIL_ACCOUNT in .env) instead of the seed")
-    ap.add_argument("--gmail-max", type=int, default=15, metavar="N", help="with --gmail: newest N inbox emails to load (default 15)")
+    ap.add_argument("--gmail-max", type=int, default=40, metavar="N", help="with --gmail: newest N inbox emails to load (default 40)")
     a = ap.parse_args(argv)
 
     task = " ".join(a.task) or "Triage my inbox."

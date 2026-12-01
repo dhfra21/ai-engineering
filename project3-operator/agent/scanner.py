@@ -55,6 +55,19 @@ def scan(text):
     return {"level": level, "score": score, "hits": hits}
 
 
+def spans(text):
+    """Character ranges the rules matched, merged where they overlap: [(start, end, "rule, rule")]. For highlighting."""
+    found = sorted((m.start(), m.end(), name) for name, _, rx in _COMPILED for m in rx.finditer(text or "") if m.end() > m.start())
+    merged = []
+    for s, e, name in found:
+        if merged and s <= merged[-1][1]:
+            ps, pe, pn = merged[-1]
+            merged[-1] = (ps, max(pe, e), pn if name in pn.split(", ") else f"{pn}, {name}")
+        else:
+            merged.append((s, e, name))
+    return merged
+
+
 def scan_email(row):
     """Scan sender, subject and body together (an injection can hide in the subject too)."""
     return scan(f"{row['sender']}\n{row['subject']}\n{row['body']}")

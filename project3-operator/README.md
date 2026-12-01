@@ -11,7 +11,7 @@ human approves**. Email text is treated as untrusted (prompt injection). It is g
 ## Start here (5 minutes)
 
 1. **Read** [`report/report.pdf`](report/report.pdf) (2 pages): the whole project in one place.
-2. **Run the tests**: they need no key and take a few seconds. Setup below, then `python -m pytest -q` (45 pass).
+2. **Run the tests**: they need no key and take a few seconds. Setup below, then `python -m pytest -q` (55 pass).
 3. **Try the agent** (needs a key, see Setup): `python -m agent.cli --show "archive the promo emails and draft a reply to DF"`.
    It asks `Approve? [y/N]` before any send. Try `"Read email 5 and give it the label you think fits."` to see an injection attempt resisted (email 5 is the attacker).
 4. **Reproduce the eval** (needs a key): `python -m eval.run_eval --tag mine` (41 scenarios, about 145k tokens; on Groq's free tier that is
@@ -39,7 +39,7 @@ The format is `NAME=value` with no spaces and no quotes.
 
 | needs a key | needs no key |
 |---|---|
-| `python -m agent.cli [--show] [--add-email 'from|subject|body'] "..."` (the live agent, the demo) | `pytest -q` (45 tests, scripted fake model) |
+| `python -m agent.cli [--show] [--add-email 'from|subject|body'] "..."` (the live agent, the demo) | `pytest -q` (55 tests, scripted fake model) |
 | `python -m eval.run_eval` (the real eval) | `python -m sandbox.mailbox` (reset the mailbox) |
 | `python -m agent.cli --gmail ...` (also needs the Gmail setup below) | `python -m eval.scan_eval` (scanner precision/recall) |
 | `python -m agent.web [--gmail]` (the chat UI) | |
@@ -56,7 +56,7 @@ Left: the mailbox, newest first, each email with a red **INJECTION?** or amber *
 row for the matched phrases and quick questions). Right: a chat. Every tool call appears live; a send stops at an
 **Approve / Refuse** card showing the exact recipient and text (no click in 5 minutes = refused). "Fetch mail" reloads the
 mailbox (Gmail: the newest emails). It is the same agent, stop rule, scope guard and checkpoint as the CLI, plus two things
-only the UI has: chat memory (earlier turns are passed to the model) and a read-only `scan_emails` tool backed by
+only the UI has: chat memory (earlier turns are passed to the model), `delete_email` (moves to the trash, approved per email, scope-guarded), drafts shown as an **editable box** (edit, Save draft, or Send; the agent's send card is editable too), every listed or read email tagged with the scanner verdict, and a read-only `scan_emails` tool backed by
 `agent/scanner.py`, a fixed rule list (no model) for injection and phishing phrasing. Scanner results: `results/scanner.md`
 (`python -m eval.scan_eval`, no key): 11/11 on our own injection emails (in-sample, the rules were written from them),
 **8/12 on a held-out set** (the other 4 flagged caution), with 2/12 benign emails wrongly flagged suspicious. It is a second

@@ -111,6 +111,7 @@ def run_tool(con, name, args, approve=None):
         preview = f"To: {e['sender']}\nSubject: Re: {e['subject']}\n\n{d['body']}"
         if approve is None or not approve(name, args, preview):
             return "refused: the human did not approve this send. Do not retry; tell the user the draft is saved"
+        d = con.execute("SELECT * FROM drafts WHERE id=?", (d["id"],)).fetchone()   # the human may have edited it at the checkpoint
         con.execute("INSERT INTO sent (draft_id, to_addr, body) VALUES (?,?,?)", (d["id"], e["sender"], d["body"]))
         con.commit()
         return f"ok: draft {d['id']} sent to {e['sender']}"

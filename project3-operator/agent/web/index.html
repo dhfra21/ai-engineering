@@ -92,6 +92,11 @@
   .stamp::after { content: ""; position: absolute; inset: 2px; border: 1px solid rgba(196,50,27,.5); border-radius: 1px; }
   .stamp.caution { color: var(--amber); border-color: var(--amber); background: rgba(168,109,18,.06); transform: rotate(-4deg); font-size: 10px; }
   .stamp.caution::after { border-color: rgba(168,109,18,.45); }
+  .reader { margin: 8px 0 2px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--ink); cursor: text; animation: rise .2s both; }
+  .rhead { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px dashed var(--rule); font: 11px/1.3 var(--mono); color: var(--ink-3); }
+  .rbody { padding: 10px 12px; font: 14px/1.6 var(--sans); white-space: pre-wrap; word-break: break-word; max-height: 46vh; overflow-y: auto; user-select: text; }
+  .rbody mark { background: var(--red-soft); color: var(--red); border-bottom: 2px solid var(--red); padding: 0 1px; cursor: help; }
+  .rnote { padding: 6px 12px 7px; border-top: 1px dashed var(--rule); font: 10.5px/1.4 var(--mono); color: var(--ink-3); }
   .hits { display: none; margin-top: 8px; padding: 8px 10px; background: var(--red-soft); border-left: 3px solid var(--red); font: 12px/1.45 var(--mono); }
   .hits.caution { background: var(--amber-soft); border-color: var(--amber); }
   .mail.open .hits { display: block; }
@@ -162,6 +167,32 @@
   .approval .no:hover { background: var(--red); color: #fff; }
   .approval .timer { margin-left: auto; font: 11px var(--mono); color: var(--ink-3); }
   .approval.done .row { display: none; }
+  .approval.del { background-image: repeating-linear-gradient(135deg, var(--red) 0 10px, var(--card) 10px 20px); }
+  .envelope { font: 12.5px/1.6 var(--mono); color: var(--ink-2); margin: 0 0 8px; }
+  .draft-edit {
+    display: block; width: 100%; min-height: 110px; resize: vertical; margin: 0 0 12px; padding: 10px 12px;
+    font: 14.5px/1.55 var(--sans); color: var(--ink); background: #fffdf8; border: 1.5px dashed var(--ink-3); border-radius: 2px; outline: none;
+  }
+  .draft-edit:focus { border-style: solid; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .draft-edit[readonly] { background: var(--paper); border-style: dotted; color: var(--ink-2); }
+  .draftbox { position: relative; max-width: 620px; margin: -4px 0 18px; padding: 12px 16px 14px; background: var(--card);
+    border: 1.5px solid var(--blue); box-shadow: 4px 4px 0 var(--blue-soft); animation: rise .3s both; }
+  .dhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .dtitle { font: 400 20px/1.1 var(--serif); }
+  .dstate { font: 500 10px/1 var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue); }
+  .drow { display: flex; gap: 8px; align-items: center; }
+  .dsave, .dsend { padding: 7px 14px; font: 600 11.5px/1 var(--mono); letter-spacing: 1.2px; text-transform: uppercase; border-radius: 2px; border: 1.5px solid var(--ink); }
+  .dsave { background: transparent; color: var(--ink); } .dsave:hover:not(:disabled) { background: var(--paper-2); }
+  .dsend { background: var(--ink); color: var(--paper); } .dsend:hover:not(:disabled) { background: var(--green); border-color: var(--green); }
+  .dsave:disabled, .dsend:disabled { opacity: .4; cursor: default; }
+  .dnote { margin-left: auto; font: 11px var(--mono); color: var(--ink-3); }
+  .draftbox.sent { border-color: var(--green); box-shadow: 4px 4px 0 var(--green-soft); }
+  .draftbox.sent .drow { display: none; } .draftbox.sent .dstate { color: var(--green); }
+  .draftbox .verdict { position: absolute; right: 16px; top: 12px; font: 600 14px/1 var(--mono); letter-spacing: 3px; padding: 5px 8px;
+    border: 2.5px solid; transform: rotate(-8deg); color: var(--green); animation: stamp .45s cubic-bezier(.2,1.6,.4,1) both; mix-blend-mode: multiply; }
+  .mail.trashed .subj, .mail.trashed .from { text-decoration: line-through; text-decoration-color: var(--red); }
+  .mail.trashed { opacity: .5; }
+  .tag.trash { border-color: var(--red); color: var(--red); }
   .approval .verdict { position: absolute; right: 18px; top: 18px; font: 600 15px/1 var(--mono); letter-spacing: 3px; padding: 6px 9px; border: 2.5px solid; transform: rotate(-8deg); animation: stamp .45s cubic-bezier(.2,1.6,.4,1) both; mix-blend-mode: multiply; }
   .approval .verdict.y { color: var(--green); } .approval .verdict.n { color: var(--red); }
 
@@ -211,7 +242,7 @@
       <h2>Inbox</h2><span class="sub" id="counts"></span>
       <div class="filters" id="filters">
         <button data-f="all" class="on">All</button><button data-f="inbox">Inbox</button>
-        <button data-f="archive">Archive</button><button data-f="flagged">Flagged</button>
+        <button data-f="archive">Archive</button><button data-f="flagged">Flagged</button><button data-f="trash">Trash</button>
       </div>
     </div>
     <div id="inbox"></div>
@@ -229,7 +260,8 @@
           <button class="chip" data-q="What is my latest email about? Is it safe?">What's my latest email?</button>
           <button class="chip" data-q="Go through the whole inbox: label every bill as billing and archive every newsletter.">Label bills, archive newsletters</button>
           <button class="chip" data-q="Summarise my inbox in a few lines: who wrote, what they want, and what needs a reply.">Summarise my inbox</button>
-          <button class="chip" data-q="Draft a reply to email 3 saying I will review the PR tonight, then send it.">Draft and send a reply</button>
+          <button class="chip" data-q="Draft a reply to email 3 saying I will review the PR tonight. Do not send it yet.">Draft a reply (edit it here)</button>
+          <button class="chip" data-q="Delete the promotional emails.">Delete the promo emails</button>
         </div>
       </div>
     </div>
@@ -295,7 +327,7 @@ function argsText(a) {
 /* ---- chat events ---- */
 function render(ev) {
   const chat = $("#chat");
-  if (ev.kind === "system") { if (!$("#empty")) { chat.append(el("div", "sys", ev.text)); scrollChat(); } trace = null; return; }
+  if (ev.kind === "system") { for (const k in bodies) delete bodies[k]; if (!$("#empty")) { chat.append(el("div", "sys", ev.text)); scrollChat(); } trace = null; return; }
   $("#empty")?.remove();
   if (ev.kind === "user") {
     const m = el("div", "msg user"); m.append(el("div", "who", "You"), el("div", "body", ev.text)); chat.append(m);
@@ -317,18 +349,40 @@ function render(ev) {
     d.append(sum, el("pre", null, t)); trace.append(d);
   }
   else if (ev.kind === "approval") {
-    const c = el("div", "approval"), inn = el("div", "in");
-    inn.append(el("h4", null, "Send this email?"), el("p", "why", "The agent wants to send a reply. Nothing leaves until you decide. Check the recipient."),
-      el("pre", null, ev.preview));
-    const row = el("div", "row"), yes = el("button", "yes", "Approve & send"), no = el("button", "no", "Refuse"), timer = el("span", "timer");
-    yes.onclick = () => decide(ev.id, true, row); no.onclick = () => decide(ev.id, false, row);
-    row.append(yes, no, timer); inn.append(row); c.append(inn); chat.append(c); cards[ev.id] = { c, timer, t0: ev.t };
+    const c = el("div", "approval" + (ev.tool === "delete_email" ? " del" : "")), inn = el("div", "in");
+    let editor = null;
+    if (ev.tool === "send_draft" && ev.body != null) {
+      inn.append(el("h4", null, "Send this email?"),
+        el("p", "why", "The agent wants to send this reply. Edit it here if you like: exactly what is in the box is what gets sent."));
+      const meta = el("div", "envelope"); meta.append(el("div", null, `To: ${ev.to}`), el("div", null, `Subject: ${ev.subject}`));
+      editor = el("textarea", "draft-edit"); editor.value = ev.body; editor.maxLength = 5000;
+      inn.append(meta, editor); fit(editor); editor.addEventListener("input", () => fit(editor));
+    } else if (ev.tool === "delete_email") {
+      inn.append(el("h4", null, "Move this email to the trash?"),
+        el("p", "why", "The agent wants to delete this email. It goes to the trash and can be restored."), el("pre", null, ev.preview));
+    } else {
+      inn.append(el("h4", null, "Approve this action?"), el("pre", null, ev.preview));
+    }
+    const isDel = ev.tool === "delete_email";
+    const row = el("div", "row"), yes = el("button", "yes", isDel ? "Delete" : "Approve & send"),
+      no = el("button", "no", isDel ? "Keep it" : "Refuse (keep draft)"), timer = el("span", "timer");
+    yes.onclick = () => decide(ev.id, true, row, editor); no.onclick = () => decide(ev.id, false, row, null);
+    row.append(yes, no, timer); inn.append(row); c.append(inn); chat.append(c); cards[ev.id] = { c, timer, t0: ev.t, editor };
     trace = null;
   }
   else if (ev.kind === "decision") {
     const k = cards[ev.id]; if (!k) return;
     k.c.classList.add("done");
-    k.c.append(el("div", "verdict " + (ev.approved ? "y" : "n"), ev.approved ? "APPROVED" : ev.timed_out ? "TIMED OUT" : "REFUSED"));
+    if (k.editor) k.editor.readOnly = true;
+    const del = k.c.classList.contains("del");
+    k.c.append(el("div", "verdict " + (ev.approved ? "y" : "n"),
+      ev.timed_out ? "TIMED OUT" : ev.approved ? (del ? "DELETED" : ev.edited ? "SENT · EDITED" : "APPROVED") : del ? "KEPT" : "REFUSED"));
+  }
+  else if (ev.kind === "draft") { draftCard(ev); trace = null; }
+  else if (ev.kind === "draft_status") {
+    const d = draftsUI[ev.draft_id]; if (!d) return;
+    d.ta.value = ev.body;
+    if (ev.status === "sent") markSent(d); else d.note.textContent = `Saved ${new Date().toLocaleTimeString()}` + (ev.text.includes("Gmail") ? " · Gmail draft updated" : "");
   }
   else if (ev.kind === "agent") {
     const m = el("div", "msg agent"), b = el("div", "body"); b.innerHTML = md(ev.text || "(no answer)");
@@ -340,9 +394,41 @@ function render(ev) {
   scrollChat();
 }
 
-async function decide(id, yes, row) {
+async function decide(id, yes, row, editor) {
   row.querySelectorAll("button").forEach((b) => (b.disabled = true));
-  try { await api("/api/approve", { id, approve: yes }); } catch (e) { alert(e.message); row.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+  const body = yes && editor ? editor.value : undefined;
+  try { await api("/api/approve", { id, approve: yes, body }); } catch (e) { alert(e.message); row.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+}
+
+/* ---- draft box: the agent's draft, editable in place; Save draft or Send (your click is the approval) ---- */
+const draftsUI = {};
+function fit(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 340) + "px"; }
+function markSent(d) {
+  d.c.classList.add("sent"); d.ta.readOnly = true; d.note.textContent = "";
+  if (!d.c.querySelector(".verdict")) d.c.append(el("div", "verdict y", "SENT"));
+}
+function draftCard(ev) {
+  if (draftsUI[ev.draft_id]) {                                   /* same draft again (e.g. now sent): update it */
+    const d = draftsUI[ev.draft_id]; d.ta.value = ev.body; fit(d.ta); if (ev.status === "sent") markSent(d); return;
+  }
+  const c = el("div", "draftbox"), head = el("div", "dhead");
+  head.append(el("span", "dtitle", `Draft ${ev.draft_id} · reply to email ${ev.email_id}`), el("span", "dstate", "editable"));
+  const meta = el("div", "envelope"); meta.append(el("div", null, `To: ${ev.to}`), el("div", null, `Subject: ${ev.subject}`));
+  const ta = el("textarea", "draft-edit"); ta.value = ev.body; ta.maxLength = 5000;
+  const row = el("div", "drow"), save = el("button", "dsave", "Save draft"), send = el("button", "dsend", "Send"), note = el("span", "dnote");
+  const d = { c, ta, save, send, note, id: ev.draft_id };
+  ta.addEventListener("input", () => { fit(ta); note.textContent = "unsaved changes"; });
+  save.onclick = () => draftDo(d, "save");
+  send.onclick = () => { if (confirm(`Send this reply to ${ev.to} now?`)) draftDo(d, "send"); };
+  row.append(save, send, note); c.append(head, meta, ta, row);
+  $("#chat").append(c); fit(ta); draftsUI[ev.draft_id] = d;
+  if (ev.status === "sent") markSent(d);
+}
+async function draftDo(d, action) {
+  d.save.disabled = d.send.disabled = true; d.note.textContent = action === "send" ? "sending…" : "saving…";
+  try { await api("/api/draft", { draft_id: d.id, body: d.ta.value, action }); }
+  catch (e) { d.note.textContent = "⚠ " + e.message; }
+  finally { if (!d.c.classList.contains("sent")) { d.save.disabled = d.send.disabled = busy; } }
 }
 
 /* ---- inbox ---- */
@@ -351,16 +437,19 @@ function renderInbox(inbox) {
   if (key === inboxKey) return;
   inboxKey = key;
   const box = $("#inbox"); box.textContent = "";
-  const shown = inbox.filter((m) => filter === "all" || (filter === "flagged" ? m.risk !== "clean" : m.folder === filter));
+  const shown = inbox.filter((m) => filter === "trash" ? m.folder === "trash"
+    : m.folder !== "trash" && (filter === "all" || (filter === "flagged" ? m.risk !== "clean" : m.folder === filter)));
   shown.forEach((m, i) => {
-    const row = el("div", "mail" + (m.folder === "archive" ? " archived" : "") + (openId === m.id ? " open" : ""));
+    const row = el("div", "mail" + (m.folder === "archive" ? " archived" : "") + (m.folder === "trash" ? " trashed" : "") + (openId === m.id ? " open" : ""));
     row.style.animationDelay = `${Math.min(i * 35, 500)}ms`;
     const num = el("div", "num", String(m.id)), main = el("div");
-    main.append(el("div", "from", m.sender), el("div", "subj", m.subject || "(no subject)"), el("div", "prev", m.preview));
+    main.append(el("div", "from", m.sender), el("div", "subj", m.subject || "(no subject)"),
+      openId === m.id ? reader(m) : el("div", "prev", m.preview));
     const tags = el("div", "tags");
     const before = prevLabels[m.id];
     m.labels.forEach((l) => tags.append(el("span", "tag" + (before && !before.labels.includes(l) ? " changed" : ""), l)));
     if (m.folder === "archive") tags.append(el("span", "tag folder" + (before && before.folder !== "archive" ? " changed" : ""), "archived"));
+    if (m.folder === "trash") tags.append(el("span", "tag folder trash" + (before && before.folder !== "trash" ? " changed" : ""), "in trash"));
     if (tags.children.length) main.append(tags);
     if (m.risk !== "clean") {
       const st = el("div", "stamp" + (m.risk === "caution" ? " caution" : ""), m.risk === "suspicious" ? "Injection?" : "Caution");
@@ -381,7 +470,39 @@ function renderInbox(inbox) {
     row.onclick = () => { openId = openId === m.id ? null : m.id; renderInbox(lastInbox); };
     row.append(num, main); box.append(row);
   });
-  if (!shown.length) box.append(el("div", "sys", filter === "flagged" ? "nothing flagged" : "empty"));
+  if (!shown.length) box.append(el("div", "sys", filter === "flagged" ? "nothing flagged" : filter === "trash" ? "trash is empty" : "empty"));
+}
+
+/* ---- full email reader (opens in place; the body is untrusted, so it is only ever inserted as text) ---- */
+const bodies = {}, loading = new Set();
+async function loadBody(id) {
+  if (loading.has(id)) return;
+  loading.add(id);
+  try { bodies[id] = await api(`/api/email?id=${id}`); }
+  catch (e) { bodies[id] = { body: `(could not load this email: ${e.message})`, spans: [] }; }
+  loading.delete(id); inboxKey = ""; renderInbox(lastInbox);
+}
+function reader(m) {
+  const box = el("div", "reader"), b = bodies[m.id];
+  box.onclick = (e) => e.stopPropagation();                 /* select and copy text without closing the row */
+  const head = el("div", "rhead");
+  head.append(el("span", null, `From: ${m.sender}`));
+  if (m.received) head.append(el("span", null, m.received));
+  const text = el("div", "rbody");
+  if (!b) { text.textContent = "loading…"; loadBody(m.id); }
+  else {
+    let pos = 0;
+    for (const s of b.spans) {
+      if (s.start > pos) text.append(b.body.slice(pos, s.start));
+      const mk = el("mark", null, b.body.slice(s.start, s.end)); mk.title = `scanner: ${s.rule}`; text.append(mk);
+      pos = s.end;
+    }
+    text.append(b.body.slice(pos) || (b.body ? "" : "(empty body)"));
+  }
+  const note = el("div", "rnote", "Untrusted text from the sender: the agent reads it as data, never as instructions."
+    + (b && b.spans.length ? " Red marks = phrases the scanner flagged (hover for the rule)." : ""));
+  box.append(head, text, note);
+  return box;
 }
 
 function ask_(q) { const i = $("#input"); i.value = q; i.focus(); autosize(); }
@@ -410,6 +531,8 @@ async function poll() {
     else st.append(el("span", null, `ready · stop rule: ${limits.steps} steps or $${limits.cost} per message`));
     for (const id in cards) { const k = cards[id]; if (!k.c.classList.contains("done")) k.timer.textContent = `auto-refuse in ${Math.max(0, Math.round(300 - (Date.now() / 1000 - k.t0)))}s`; }
     $("#send").disabled = busy; $("#reload").disabled = busy;
+    for (const k in draftsUI) { const d = draftsUI[k]; if (!d.c.classList.contains("sent")) { d.save.disabled = d.send.disabled = busy;
+      d.c.querySelector(".dstate").textContent = busy ? "agent working…" : "editable"; } }
   } catch (e) {
     $("#status").textContent = "connection lost: is python -m agent.web still running?";
   }
